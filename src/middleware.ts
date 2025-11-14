@@ -7,9 +7,9 @@ import { NextRequest, NextResponse } from "next/server";
  * Note: This runs in Edge runtime, so we check the session cookie directly
  * rather than importing auth which has Node.js dependencies
  * 
- * Runtime: edge - explicitly set to ensure Edge runtime
+ * Runtime: experimental-edge - required for Next.js 15
  */
-export const runtime = "edge";
+export const runtime = "experimental-edge";
 
 export async function middleware(req: NextRequest) {
   // Allow access to login page without authentication

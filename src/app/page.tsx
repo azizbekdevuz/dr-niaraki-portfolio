@@ -1,7 +1,8 @@
 import { loadResume } from "@/lib/resume-loader";
-import SectionRenderer from "@/components/sections/SectionRenderer";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import Navbar from "@/components/global/Navbar";
+import Hero from "@/components/home/Hero";
+import SectionSummary from "@/components/home/SectionSummary";
+import { BookOpen, Award, Brain, User, Mail } from "lucide-react";
 
 export default async function HomePage() {
   let resume;
@@ -13,89 +14,100 @@ export default async function HomePage() {
       version: "1.0.0",
       lastUpdated: new Date().toISOString(),
       sections: [],
+      metadata: {},
     };
   }
 
+  // Extract sections for summaries
+  const aboutSection = resume.sections.find((s) =>
+    s.title.toLowerCase().includes("about")
+  );
+  const publicationsSection = resume.sections.find((s) =>
+    s.title.toLowerCase().includes("publication")
+  );
+  const patentsSection = resume.sections.find((s) =>
+    s.title.toLowerCase().includes("patent")
+  );
+  const researchSection = resume.sections.find((s) =>
+    s.title.toLowerCase().includes("research")
+  );
+
+  // Extract items for summaries
+  const getSectionItems = (section: typeof resume.sections[0] | undefined) => {
+    if (!section || !Array.isArray(section.content)) return [];
+    return section.content
+      .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
+      .slice(0, 3)
+      .map((item) => ({
+        title: String(item.title || ""),
+        subtitle: item.date ? String(item.date) : undefined,
+      }));
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        {resume.metadata && (
-          <div className="mb-12 text-center">
-            {resume.metadata.name && (
-              <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
-                {resume.metadata.name}
-              </h1>
-            )}
-            {resume.metadata.title && (
-              <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4">
-                {resume.metadata.title}
-              </p>
-            )}
-            <div className="flex items-center justify-center gap-4 text-gray-600 dark:text-gray-400">
-              {resume.metadata.email && (
-                <a
-                  href={`mailto:${resume.metadata.email}`}
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400"
-                >
-                  {resume.metadata.email}
-                </a>
-              )}
-              {resume.metadata.website && (
-                <a
-                  href={resume.metadata.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-indigo-600 dark:hover:text-indigo-400"
-                >
-                  Website
-                </a>
-              )}
-            </div>
-          </div>
-        )}
+    <div className="min-h-screen bg-gray-900 text-white">
+      <Navbar />
+      
+      {/* Hero Section */}
+      <Hero resume={resume} />
 
-        {/* Sections Grid */}
-        {resume.sections.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {resume.sections.map((section) => (
-              <Link
-                key={section.id}
-                href={`/${section.id}`}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 hover:shadow-lg transition-all group"
-              >
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                  {section.title}
-                </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  {section.type}
-                </p>
-                <div className="flex items-center text-indigo-600 dark:text-indigo-400 text-sm font-medium">
-                  View section
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {/* Full Sections */}
-        <div className="space-y-16">
-          {resume.sections.map((section) => (
-            <div key={section.id} id={section.id}>
-              <SectionRenderer section={section} />
-            </div>
-          ))}
+      {/* Section Summaries */}
+      <div className="container-section">
+        <div className="section-header mb-12">
+          <h2 className="section-title">Explore My Work</h2>
+          <p className="section-subtitle">
+            Navigate through different sections of my portfolio
+          </p>
         </div>
 
-        {resume.sections.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-600 dark:text-gray-400">
-              No resume content available. Please upload a resume in the admin
-              panel.
-            </p>
-          </div>
-        )}
+        <div className="grid-responsive mb-16">
+          {aboutSection && (
+            <SectionSummary
+              title={aboutSection.title}
+              description="Learn more about my background, expertise, and academic journey"
+              href="/about"
+              icon={<User className="h-6 w-6 text-blue-400 flex-shrink-0" />}
+              items={getSectionItems(aboutSection)}
+            />
+          )}
+
+          {researchSection && (
+            <SectionSummary
+              title={researchSection.title}
+              description="Explore ongoing and completed research initiatives and projects"
+              href="/research"
+              icon={<Brain className="h-6 w-6 text-purple-400 flex-shrink-0" />}
+              items={getSectionItems(researchSection)}
+            />
+          )}
+
+          {publicationsSection && (
+            <SectionSummary
+              title={publicationsSection.title}
+              description="Browse academic publications, papers, and scholarly articles"
+              href="/publications"
+              icon={<BookOpen className="h-6 w-6 text-green-400 flex-shrink-0" />}
+              items={getSectionItems(publicationsSection)}
+            />
+          )}
+
+          {patentsSection && (
+            <SectionSummary
+              title={patentsSection.title}
+              description="View patents and intellectual property achievements"
+              href="/patents"
+              icon={<Award className="h-6 w-6 text-orange-400 flex-shrink-0" />}
+              items={getSectionItems(patentsSection)}
+            />
+          )}
+
+          <SectionSummary
+            title="Contact"
+            description="Get in touch for collaborations, inquiries, or opportunities"
+            href="/contact"
+            icon={<Mail className="h-6 w-6 text-pink-400 flex-shrink-0" />}
+          />
+        </div>
       </div>
     </div>
   );

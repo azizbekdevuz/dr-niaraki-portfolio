@@ -1,4 +1,7 @@
+"use client";
+
 import { ResumeSection } from "@/types/resume";
+import { CheckCircle2 } from "lucide-react";
 
 interface ListProps {
   section: ResumeSection;
@@ -14,22 +17,23 @@ export default function List({ section }: ListProps) {
     : [];
 
   return (
-    <div className="space-y-8">
-      <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-        {section.title}
-      </h2>
-      <ul className="space-y-3">
+    <div className="container-section">
+      {/* Section Header */}
+      <div className="section-header">
+        <h2 className="section-title">{section.title}</h2>
+      </div>
+
+      {/* List Grid */}
+      <div className="grid-responsive-2">
         {items.map((item, idx) => (
-          <li
-            key={idx}
-            className="flex items-start gap-3 text-gray-700 dark:text-gray-300"
-          >
-            <span className="text-indigo-600 dark:text-indigo-400 mt-1.5">•</span>
-            <span>{item}</span>
-          </li>
+          <div key={idx} className="card">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+              <span className="text-gray-700 dark:text-gray-300">{item}</span>
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
-

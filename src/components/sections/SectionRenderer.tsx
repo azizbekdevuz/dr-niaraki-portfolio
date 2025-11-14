@@ -3,6 +3,7 @@ import Timeline from "./Timeline";
 import CardGrid from "./CardGrid";
 import List from "./List";
 import PublicationsList from "./PublicationsList";
+import PatentsList from "./PatentsList";
 import DefaultSection from "./DefaultSection";
 
 interface SectionRendererProps {
@@ -23,6 +24,8 @@ export default function SectionRenderer({ section }: SectionRendererProps) {
       return <List section={section} />;
     case "publications":
       return <PublicationsList section={section} />;
+    case "patents":
+      return <PatentsList section={section} />;
     default:
       return <DefaultSection section={section} />;
   }

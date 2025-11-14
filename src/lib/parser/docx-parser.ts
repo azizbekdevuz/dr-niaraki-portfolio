@@ -67,6 +67,9 @@ function determineSectionType(
   if (titleLower.includes("publication") || titleLower.includes("paper")) {
     return "publications";
   }
+  if (titleLower.includes("patent") || titleLower.includes("intellectual property")) {
+    return "patents";
+  }
   if (
     titleLower.includes("education") ||
     titleLower.includes("experience") ||
@@ -324,15 +327,32 @@ export async function parseDocxToResume(
 
   try {
     // Convert DOCX to HTML using mammoth
-    const result = await mammoth.convertToHtml({ buffer });
+    // Configure mammoth to ignore unrecognized styles (these are harmless)
+    const result = await mammoth.convertToHtml(
+      { buffer },
+      {
+        styleMap: [
+          // Map common unrecognized styles to ignore them
+          "p[style-name='whitespace-pre-wrap'] => p",
+          "p[style-name='whitespace-normal'] => p",
+          "r[style-name='Emphasis'] => r",
+        ],
+      }
+    );
     const html = result.value;
 
-    // Log mammoth messages as warnings
+    // Log mammoth messages as warnings, but filter out harmless style warnings
     result.messages.forEach((msg) => {
-      warnings.push({
-        message: msg.message,
-        severity: msg.type === "error" ? "error" : "warning",
-      });
+      // Filter out "Unrecognised" style warnings as they're harmless
+      // These occur when Word documents have custom styles that mammoth doesn't recognize
+      const isStyleWarning = /Unrecognised (paragraph|run) style/i.test(msg.message);
+      
+      if (!isStyleWarning) {
+        warnings.push({
+          message: msg.message,
+          severity: msg.type === "error" ? "error" : "warning",
+        });
+      }
     });
 
     // Parse HTML into structured elements

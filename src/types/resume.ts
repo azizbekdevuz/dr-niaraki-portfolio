@@ -7,7 +7,7 @@ import { z } from "zod";
 export const ResumeSectionSchema = z.object({
   id: z.string(),
   title: z.string(),
-  type: z.enum(["timeline", "card-grid", "list", "publications", "default"]),
+  type: z.enum(["timeline", "card-grid", "list", "publications", "patents", "default"]),
   content: z.union([
     z.array(
       z.object({

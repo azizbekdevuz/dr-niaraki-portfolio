@@ -1,5 +1,7 @@
+"use client";
+
 import { ResumeSection } from "@/types/resume";
-import { Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin, Award } from "lucide-react";
 
 interface TimelineProps {
   section: ResumeSection;
@@ -18,28 +20,27 @@ export default function Timeline({ section }: TimelineProps) {
     : [];
 
   return (
-    <div className="space-y-8">
-      <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-        {section.title}
-      </h2>
-      <div className="relative">
-        {/* Timeline line */}
-        <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700" />
+    <div className="container-section">
+      {/* Section Header */}
+      <div className="section-header">
+        <h2 className="section-title">{section.title}</h2>
+      </div>
 
+      {/* Timeline */}
+      <div className="timeline">
+        <div className="timeline-line" />
         <div className="space-y-8">
           {items.map((item, idx) => (
-            <div key={idx} className="relative pl-12">
-              {/* Timeline dot */}
-              <div className="absolute left-0 top-1.5 h-8 w-8 rounded-full bg-indigo-600 dark:bg-indigo-500 border-4 border-white dark:border-gray-900" />
-
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div key={idx} className="timeline-item">
+              <div className="timeline-dot" />
+              <div className="card">
                 {item.title && (
                   <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
                     {String(item.title)}
                   </h3>
                 )}
                 {item.subtitle && (
-                  <p className="text-lg text-gray-700 dark:text-gray-300 mb-2">
+                  <p className="text-lg text-gray-700 dark:text-gray-300 mb-3">
                     {String(item.subtitle)}
                   </p>
                 )}
@@ -60,12 +61,12 @@ export default function Timeline({ section }: TimelineProps) {
                     )}
                 </div>
                 {item.description && (
-                  <p className="text-gray-700 dark:text-gray-300">
+                  <p className="text-gray-700 dark:text-gray-300 mb-4">
                     {String(item.description)}
                   </p>
                 )}
                 {Array.isArray(item.items) && item.items.length > 0 && (
-                  <ul className="mt-4 space-y-2 list-disc list-inside text-gray-700 dark:text-gray-300">
+                  <ul className="space-y-2 list-disc list-inside text-gray-700 dark:text-gray-300">
                     {item.items.map((listItem, listIdx) => (
                       <li key={listIdx}>{String(listItem)}</li>
                     ))}
@@ -79,4 +80,3 @@ export default function Timeline({ section }: TimelineProps) {
     </div>
   );
 }
-

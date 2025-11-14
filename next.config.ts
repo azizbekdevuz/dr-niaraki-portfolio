@@ -4,9 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Exclude MongoDB from server component bundles
   // This prevents MongoDB from being included in Edge runtime bundles
-  experimental: {
-    serverComponentsExternalPackages: ["mongodb"],
-  },
+  serverExternalPackages: ["mongodb"],
 };
 
 export default nextConfig;
