@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@octokit/rest": "^20.0.2",
-    "@sentry/nextjs": "^7.91.0",
+    "@sentry/nextjs": "^10.25.0",
     "bcryptjs": "^2.4.3",
     "formidable": "^3.5.1",
     "framer-motion": "^12.23.24",
