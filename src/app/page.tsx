@@ -1,114 +1,92 @@
+"use client";
+
 import { loadResume } from "@/lib/resume-loader";
 import Navbar from "@/components/global/Navbar";
+import AdvancedBackground from "@/components/global/AdvancedBackground";
 import Hero from "@/components/home/Hero";
-import SectionSummary from "@/components/home/SectionSummary";
+import InteractiveCard from "@/components/home/InteractiveCard";
 import { BookOpen, Award, Brain, User, Mail } from "lucide-react";
+import { useEffect, useState } from "react";
 
-export default async function HomePage() {
-  let resume;
-  try {
-    resume = await loadResume();
-  } catch (error) {
-    console.error("Failed to load resume:", error);
-    resume = {
-      version: "1.0.0",
-      lastUpdated: new Date().toISOString(),
-      sections: [],
-      metadata: {},
-    };
-  }
+export default function HomePage() {
+  const [resume, setResume] = useState<any>({
+    version: "1.0.0",
+    lastUpdated: new Date().toISOString(),
+    sections: [],
+    metadata: {},
+  });
 
-  // Extract sections for summaries
-  const aboutSection = resume.sections.find((s) =>
-    s.title.toLowerCase().includes("about")
-  );
-  const publicationsSection = resume.sections.find((s) =>
-    s.title.toLowerCase().includes("publication")
-  );
-  const patentsSection = resume.sections.find((s) =>
-    s.title.toLowerCase().includes("patent")
-  );
-  const researchSection = resume.sections.find((s) =>
-    s.title.toLowerCase().includes("research")
-  );
+  useEffect(() => {
+    loadResume()
+      .then(setResume)
+      .catch((error) => {
+        console.error("Failed to load resume:", error);
+      });
+  }, []);
 
-  // Extract items for summaries
-  const getSectionItems = (section: typeof resume.sections[0] | undefined) => {
-    if (!section || !Array.isArray(section.content)) return [];
-    return section.content
-      .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
-      .slice(0, 3)
-      .map((item) => ({
-        title: String(item.title || ""),
-        subtitle: item.date ? String(item.date) : undefined,
-      }));
-  };
+  const cards = [
+    {
+      icon: Brain,
+      title: "Research Projects",
+      description: "Explore ongoing and completed research initiatives.",
+      href: "/research",
+    },
+    {
+      icon: BookOpen,
+      title: "Publications",
+      description: "Access scholarly articles and academic publications.",
+      href: "/publications",
+    },
+    {
+      icon: Award,
+      title: "Patents",
+      description: "View patents and intellectual property achievements.",
+      href: "/patents",
+    },
+    {
+      icon: User,
+      title: "About",
+      description: "Learn more about my background and expertise.",
+      href: "/about",
+    },
+    {
+      icon: Mail,
+      title: "Contact",
+      description: "Get in touch for collaborations and opportunities.",
+      href: "/contact",
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="relative min-h-screen overflow-x-hidden bg-gray-900 text-white">
+      <AdvancedBackground theme="dark" />
       <Navbar />
       
       {/* Hero Section */}
       <Hero resume={resume} />
 
-      {/* Section Summaries */}
-      <div className="container-section">
+      {/* Research Highlights Section */}
+      <section className="relative z-10 container-section">
         <div className="section-header mb-12">
-          <h2 className="section-title">Explore My Work</h2>
+          <h2 className="section-title">Research Highlights</h2>
           <p className="section-subtitle">
             Navigate through different sections of my portfolio
           </p>
         </div>
 
-        <div className="grid-responsive mb-16">
-          {aboutSection && (
-            <SectionSummary
-              title={aboutSection.title}
-              description="Learn more about my background, expertise, and academic journey"
-              href="/about"
-              icon={<User className="h-6 w-6 text-blue-400 flex-shrink-0" />}
-              items={getSectionItems(aboutSection)}
+        <div className="grid-responsive">
+          {cards.map((card, index) => (
+            <InteractiveCard
+              key={card.href}
+              icon={card.icon}
+              title={card.title}
+              description={card.description}
+              href={card.href}
+              delay={0.2 * (index + 1)}
             />
-          )}
-
-          {researchSection && (
-            <SectionSummary
-              title={researchSection.title}
-              description="Explore ongoing and completed research initiatives and projects"
-              href="/research"
-              icon={<Brain className="h-6 w-6 text-purple-400 flex-shrink-0" />}
-              items={getSectionItems(researchSection)}
-            />
-          )}
-
-          {publicationsSection && (
-            <SectionSummary
-              title={publicationsSection.title}
-              description="Browse academic publications, papers, and scholarly articles"
-              href="/publications"
-              icon={<BookOpen className="h-6 w-6 text-green-400 flex-shrink-0" />}
-              items={getSectionItems(publicationsSection)}
-            />
-          )}
-
-          {patentsSection && (
-            <SectionSummary
-              title={patentsSection.title}
-              description="View patents and intellectual property achievements"
-              href="/patents"
-              icon={<Award className="h-6 w-6 text-orange-400 flex-shrink-0" />}
-              items={getSectionItems(patentsSection)}
-            />
-          )}
-
-          <SectionSummary
-            title="Contact"
-            description="Get in touch for collaborations, inquiries, or opportunities"
-            href="/contact"
-            icon={<Mail className="h-6 w-6 text-pink-400 flex-shrink-0" />}
-          />
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
